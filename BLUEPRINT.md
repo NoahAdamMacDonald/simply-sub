@@ -3043,6 +3043,8 @@ Settings → Build*). The settings as they are now:
     - `style-src 'self' 'unsafe-inline'`: Angular and Material add component styles at run time, and a static
       `index.html` can't carry a per-request nonce. Scripts, the real risk, stay strict;
   - `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` and `Cross-Origin-Opener-Policy: same-origin`;
+  - `Strict-Transport-Security: max-age=31536000`, for this host only (no `includeSubDomains` or `preload`, which would
+    bind every app on simplely.ca); the zone's Always Use HTTPS redirects the first plain-HTTP request;
   - caching. The app's hashed files (`main-*.js`, `chunk-*.js`, `styles-*.css`, `media/*`) are immutable for a year.
     Icons (`/icons/*`) get one day and are then revalidated, because their URLs carry no version and a replaced logo
     must show up. `index.html` and the catalog files keep the default, revalidated on every visit: Cloudflare sends

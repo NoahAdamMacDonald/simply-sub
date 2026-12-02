@@ -82,6 +82,8 @@ describe('public/_headers', () => {
     expect(site.get('Referrer-Policy')).toBe('no-referrer');
     expect(site.get('X-Content-Type-Options')).toBe('nosniff');
     expect(site.get('Cross-Origin-Opener-Policy')).toBe('same-origin');
+    // This host only, for a year: no includeSubDomains or preload, which would bind every app on simplely.ca.
+    expect(site.get('Strict-Transport-Security')).toBe('max-age=31536000');
   });
 
   it('makes the hashed build files immutable and icons last a day, and caches nothing else', () => {

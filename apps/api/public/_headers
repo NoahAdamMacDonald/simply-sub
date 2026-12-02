@@ -8,11 +8,15 @@
 # /ngsw-worker.js (M10.5); workers come only from this origin.
 # Angular and Material add component styles at run time, which a static index.html can't give a nonce, so styles may
 # be inline.
+# HSTS: browsers that have seen the site over HTTPS use only HTTPS for it for a year, so a first plain-HTTP request on
+# an untrusted network can't be intercepted (the zone's Always Use HTTPS redirects the very first one). This host only:
+# no includeSubDomains or preload, so other apps on simplely.ca keep their own choice.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-k6tnDd09dEnSr4UDpzL0xBkNXeb/VPIr1uiIwQYCjyM=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types angular angular#bundler simply-sub#worker simply-sub#service-worker
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
 
 # The build names these after their content, so they never change under their URL.
 /main-*.js
