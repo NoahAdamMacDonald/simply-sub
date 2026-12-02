@@ -13,17 +13,22 @@ The older notes (`plan.txt`, `pages.txt`, `subscriptions.txt`, `api-*-example.js
 
 ## Stack (pinned)
 - Angular 22.2.3 (CLI/build 22.2.4), exact versions with no `^` · TypeScript · Angular Material 3 (material/cdk 22.2.4) · standalone + signals + zoneless
-- The root `package.json` `overrides` pins patched versions of five dependencies with known advisories:
+- The root `package.json` `overrides` pins patched versions of seven dependencies with known advisories:
   - `vite` 8.3.5: `@angular/build` 22.2.4 ships a vulnerable vite 8.3.0.
   - `undici` 7.30.1: wrangler's and the vitest plugin's miniflare pin 7.29.1.
   - `zod` 4.6.6: the vitest plugin pins 4.6.5.
   - `uuid` 14.0.3 (the app's own) for `exceljs` only: exceljs 4.4.0 asks for uuid ^8.3.0. The app bundles exceljs's
     prebuilt browser file, which has a copy of its own, so this clears the tree; exceljs only calls `v4()`, which the
     advisory doesn't affect.
-  - `minimatch` 11.0.4: ESLint and typescript-eslint ask for 10.x, and exceljs's archiver 5 for 3.x (glob 7) and 5.x
+  - `minimatch` 11.0.10 (11.0.4 until GHSA-cf2h-pxjq-68xw, fixed in 11.0.7): ESLint and typescript-eslint ask for 10.x, and exceljs's archiver 5 for 3.x (glob 7) and 5.x
     (readdir-glob), all below the fix; archiver 8 is ESM-only, which exceljs's `require('archiver')` can't call.
     minimatch 11 matches without RegExps, so glob 7's own wildcards throw (archiver-utils' `file.expand`, rimraf 2's
     fallback), which exceljs never calls. Remove it once ESLint, typescript-eslint and archiver ask for 11.
+  - `cross-spawn` 7.1.2: ESLint 10.13 asks for ^7.0.6, and 7.0.x has GHSA-ghv9-86vm-4v8m (command injection when
+    spawning batch files on Windows, fixed in 7.1.0). Remove it once ESLint's range starts at 7.1.0.
+  - `ws` 8.23.1: wrangler 4.152.0's miniflare pins 8.21.0, and 8.x before 8.23.0 has GHSA-37g9-w4hg-h9qr (memory
+    exhaustion from unbounded automatic pong responses). Dev only (the vitest plugin's local runtime). Remove it once
+    wrangler's miniflare pins 8.23.0 or later.
   Remove each one once the package that pulls it in ships a fixed version. CI runs `npm run audit:check`
   (`scripts/audit.ts`: `npm audit` for high and critical advisories), so a new advisory gets an override like these.
   One with no fixed version anywhere goes in `scripts/audit-allowlist.json` with its reason and a review-by date
